@@ -1,0 +1,26 @@
+[
+  {
+    "question": "Which technologies does Rahul know?",
+    "contexts": [
+      "Rahul has 2 years of experience with Python, Django, FastAPI, PostgreSQL and Kafka."
+    ],
+    "answer": "Rahul has experience with Python, Django, FastAPI, PostgreSQL and Kafka.",
+    "reference": "Rahul knows Python, Django, FastAPI, PostgreSQL and Kafka."
+  },
+  {
+    "question": "Which technologies does Shruti know?",
+    "contexts": [
+      "Shruti Pote has experience with Java, Spring Boot, Microservices, MySQL, AWS, Docker, Kubernetes and Redis."
+    ],
+    "answer": "Shruti has experience with Java, Spring Boot, Docker and AWS.",
+    "reference": "Shruti knows Java, Spring Boot, Microservices, MySQL, AWS, Docker, Kubernetes and Redis."
+  },
+  {
+    "question": "Which technologies does Priya know?",
+    "contexts": [
+      "Priya Sharma has experience with C#, .NET Core, ASP.NET Web API, SQL Server, Azure, Entity Framework, Microservices, Docker and RabbitMQ."
+    ],
+    "answer": "Priya has experience with C#, .NET Core, Azure and Docker.",
+    "reference": "Priya knows C#, .NET Core, ASP.NET Web API, SQL Server, Azure, Entity Framework, Microservices, Docker and RabbitMQ."
+  }
+]

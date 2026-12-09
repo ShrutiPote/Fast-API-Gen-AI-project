@@ -1,0 +1,19 @@
+# Virtual environment
+fastapi_env/
+venv/
+
+# Python cache - all directories
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Other cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example

@@ -1,0 +1,36 @@
+# Employee Resume
+
+Name: Shruti Pote
+
+Experience: 4 years
+
+Role: Backend Developer
+
+Technical Skills:
+- Java
+- Spring Boot
+- Microservices
+- MySQL
+- AWS
+- Docker
+- Kubernetes
+- REST APIs
+- Redis
+
+Professional Experience:
+
+1. Developed backend applications using Java and Spring Boot.
+2. Designed and implemented REST APIs for enterprise applications.
+3. Built microservices-based applications for scalable business operations.
+4. Worked with MySQL for database design, queries, and optimization.
+5. Deployed applications on AWS cloud infrastructure.
+6. Used Docker and Kubernetes for containerization and orchestration.
+7. Implemented Redis caching to improve application performance.
+
+Project Experience:
+
+Worked on an enterprise order management system using Java, Spring Boot, MySQL, and AWS. Developed REST APIs, integrated multiple microservices, and optimized database operations.
+
+Additional Information:
+
+Interested in backend architecture, cloud computing, distributed systems, and scalable applications.

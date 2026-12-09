@@ -1,0 +1,19 @@
+Employee Name: Rahul
+
+Experience: 2 years
+
+Skills:
+Python, Django, FastAPI, PostgreSQL, Kafka.
+
+Project 1:
+Developed REST APIs using Django and FastAPI.
+Implemented authentication and authorization.
+Worked with PostgreSQL database optimization.
+
+Project 2:
+Implemented Kafka-based event processing.
+Developed asynchronous processing workflows.
+Worked on event-driven architecture.
+
+University Name:
+Rahul studied in Shivaji University

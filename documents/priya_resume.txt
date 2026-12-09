@@ -1,0 +1,39 @@
+# Employee Resume
+
+Name: Priya Sharma
+
+Experience: 5 years
+
+Role: Senior Backend Developer
+
+Technical Skills:
+- C#
+- .NET Core
+- ASP.NET Web API
+- SQL Server
+- Azure
+- Entity Framework
+- Microservices
+- Docker
+- RabbitMQ
+- Redis
+
+Professional Experience:
+
+1. Developed enterprise backend applications using C# and .NET Core.
+2. Designed RESTful APIs using ASP.NET Web API.
+3. Built microservices for enterprise business applications.
+4. Worked with Microsoft SQL Server for database development and query optimization.
+5. Deployed backend applications using Microsoft Azure.
+6. Used Entity Framework for database operations and ORM-based development.
+7. Implemented RabbitMQ for asynchronous communication between services.
+8. Used Redis caching to improve application performance.
+9. Containerized applications using Docker.
+
+Project Experience:
+
+Worked on an enterprise inventory management system using ASP.NET Core, SQL Server, Azure, and RabbitMQ. Developed REST APIs, implemented asynchronous messaging, and optimized database operations.
+
+Additional Information:
+
+Interested in cloud architecture, distributed systems, enterprise application development, and backend performance optimization.
