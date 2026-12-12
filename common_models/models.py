@@ -80,3 +80,12 @@ class DocumentChunk(Base):
             postgresql_using="gin"
         ),
     )
+
+
+
+from pydantic import BaseModel, Field
+
+class EmployeeInfo(BaseModel):
+    employee_name: str = Field(description="Employee's name")
+    skills: list[str] = Field(description="Employee's technical skills")
+    experience: int = Field(description="Years of experience")

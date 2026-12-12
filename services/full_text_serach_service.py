@@ -1,6 +1,6 @@
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
-from models import DocumentChunk
+from common_models.models import DocumentChunk
 
 
 def full_text_search(

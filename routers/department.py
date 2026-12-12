@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Department
+from common_models.models import Department
 
 router  = APIRouter(
     prefix="/department",

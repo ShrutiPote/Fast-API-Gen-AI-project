@@ -1,6 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from models import DocumentChunk
+from common_models.models import DocumentChunk
 from services.embedding_service import generate_embedding
 
 

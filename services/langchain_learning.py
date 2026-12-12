@@ -4,7 +4,25 @@ from langchain_ollama import ChatOllama
 
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
-from langchain_core.output_parsers import StrOutputParser
+from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
+
+
+
+
+#It defines a PydanticOutputParser that uses the EmployeeInfo model to parse the output of the LLM. It also prints the format instructions for the parser, 
+# which can be used to understand how to structure the output for successful parsing.
+from langchain_core.output_parsers import PydanticOutputParser
+
+from common_models.models import EmployeeInfo
+
+
+
+parser = PydanticOutputParser(
+    pydantic_object=EmployeeInfo
+)
+
+print(parser.get_format_instructions())
+
 
 # without LCEL
 # llm = ChatOllama(
@@ -76,6 +94,8 @@ prompt = ChatPromptTemplate.from_messages([
 
     Question:
     {question}
+
+    Return JSON with employee_name and skills.
     """)
 ])
 # 2. Connect to ChatOllama
@@ -85,7 +105,9 @@ llm = ChatOllama(
 )
 
 # 3. Create output parser
-output_parser = StrOutputParser()
+# output_parser = StrOutputParser()
+
+output_parser = JsonOutputParser()
 
 # 4. Create LCEL chain
 chain = prompt | llm | output_parser
@@ -99,8 +121,12 @@ result = chain.invoke({
     Shruti is a Java developer.
     She knows Java, Spring Boot, Hibernate, and PostgreSQL.
     """,
-    "question": "Which employees know PostgreSQL?"
+    "question": "Which employees know PostgreSQL?",
+    "format_instructions": parser.get_format_instructions()
 })
 
 # 6. Print result
 print(result)
+print(type(result))
+print(result.employee_name)
+print(result.skills)

@@ -8,7 +8,7 @@ from fastapi import BackgroundTasks, FastAPI, Depends, File, HTTPException, Resp
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Department, Employee
+from common_models.models import Department, Employee
 from schemas import EmployeeCreate, EmployeeDepartmentResponse, EmployeeResponse, EmployeeUpdate
 
 from routers import employee,department,ai_routers
