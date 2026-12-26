@@ -113,10 +113,54 @@ graph.add_edge("general", END)
 app = graph.compile()
 
 #Excute
-response = app.invoke({
-    "question": "What is Generative AI?",
-    "category": "",
-    "result": ""
-})
+# response = app.invoke({
+#     "question": "What is Generative AI?",
+#     "category": "",
+#     "result": ""
+# })
 
-print(response)
+# print(response)
+
+
+
+#Query Routing in Agentic RAG
+
+from typing import Literal
+from pydantic import BaseModel, Field
+
+class QueryRoute(BaseModel):
+    source: Literal["sql", "vector", "both"] = Field(
+        description="Choose the appropriate retrieval source"
+    )
+
+    reason: str = Field(
+        description="Briefly explain why this source was selected"
+    )
+
+
+structured_llm = llm.with_structured_output(QueryRoute)
+
+def route_query(user_query: str):
+    prompt = f"""
+    You are an intelligent query router for an employee information system.
+     Available sources:
+    1. SQL: Structured employee information such as name,
+       experience, department and designation.
+    2. VECTOR: Unstructured information such as resume content,
+       projects, skills and technical experience.
+    3. BOTH: When the query requires information from both sources.
+
+    Classify this query:
+
+    {user_query}
+    """
+
+    return structured_llm.invoke(prompt)
+
+
+if __name__ == "__main__":
+    result = route_query(
+        "Find Python developers with more than 3 years of experience"
+    )
+
+    print(result)

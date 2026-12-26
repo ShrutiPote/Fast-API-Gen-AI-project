@@ -26,9 +26,9 @@ def retrieve_relevant_chunks(
     results = db.execute(statement).all()
 
     # Print actual cosine distances
-    for chunk, dist in results:
-        print("Document ID:", chunk.id)
-        print("Document Content:", chunk.content)
-        print("Cosine Distance:", dist)
+    # for chunk, dist in results:
+        # print("Document ID:", chunk.id)
+        # print("Document Content:", chunk.content)
+        # print("Cosine Distance:", dist)
 
     return results
