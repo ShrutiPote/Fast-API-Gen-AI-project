@@ -36,5 +36,84 @@ def get_employee_by_id(employee_id: int) -> dict:
         db_generator.close()
 
 
+@mcp.tool()
+def get_all_employees() -> list:
+    """Get all employee records from PostgreSQL."""
+
+    db_generator = get_db()
+    db = next(db_generator)
+
+    try:
+        employees = db.query(Employee).all()
+
+        return [
+            {
+                "id": employee.id,
+                "name": employee.name,
+                "email": employee.email,
+                "age": employee.age,
+                "department_id": employee.department_id,
+            }
+            for employee in employees
+        ]
+
+    finally:
+        db_generator.close()
+
+
+#Capabilities of MCP
+@mcp.resource("company://employee-policy")
+def employee_policy() -> str:
+    """Company employee policy information."""
+
+    return """
+    Employee Policy:
+
+    1. Employees must follow company working hours.
+    2. Employees must apply for leave through the HR system.
+    3. Employee information must remain confidential.
+    4. Employees must follow company security guidelines.
+    """
+
+
+@mcp.prompt()
+def employee_analysis(employee_name: str) -> str:
+    """Generate a prompt to analyze an employee."""
+
+    return f"""
+    You are an HR assistant.
+
+    Analyze the employee named {employee_name}.
+
+    Provide:
+    1. Employee overview
+    2. Skills and experience
+    3. Areas for improvement
+
+    Use only the information provided.
+    Do not invent employee details.
+    """
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
+
+
+
+@mcp.prompt()
+def employee_analysis(employee_name: str) -> str:
+    """Generate a prompt to analyze an employee."""
+
+    return f"""
+    You are an HR assistant.
+
+    Analyze the employee named {employee_name}.
+
+    Provide:
+    1. Employee overview
+    2. Skills and experience
+    3. Areas for improvement
+
+    Use only the information provided.
+    Do not invent employee details.
+    """

@@ -19,6 +19,20 @@ async def main():
             # Initialize MCP connection
             await session.initialize()
 
+            resources = await session.list_resources()
+
+            print("Available Resources:")
+
+            for resource in resources.resources:
+                print(resource.uri, resource.name)
+
+            result = await session.read_resource(
+                "company://employee-policy"
+            )
+
+            print("\nResource Content:")
+            print(result.contents)
+
             # Discover available tools
             tools = await session.list_tools()
 
@@ -35,6 +49,28 @@ async def main():
 
             print("\nTool Response:")
             print(result.content)
+
+
+            # Discover available prompts
+            prompts = await session.list_prompts()
+
+            print("\nAvailable Prompts:")
+
+            for prompt in prompts.prompts:
+                print(prompt.name, "-", prompt.description)
+
+
+            # Retrieve a prompt
+            prompt_result = await session.get_prompt(
+                "employee_analysis",
+                arguments={"employee_name": "Shruti Pote"}
+            )
+
+            print("\nRetrieved Prompt:")
+
+            for message in prompt_result.messages:
+                print(message.content)
+
 
 
 if __name__ == "__main__":
