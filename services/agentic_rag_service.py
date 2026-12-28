@@ -9,8 +9,7 @@ from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, START, END
 
 from langchain_groq import ChatGroq
-
-from services.langgraph_service import route_query
+from services.mcp_agent_service import create_employee_agent
 from services.hybrid_search_service import hybrid_search
 from services.employee_sql_service import retrieve_employees
 from services.mcp_retrieval_client import search_resumes
@@ -82,7 +81,8 @@ class RewrittenQuery(BaseModel):
 
 grader_llm = llm.with_structured_output(RetrievalGrade)
 
-rewrite_llm = llm.with_structured_output(RewrittenQuery)
+# rewrite_llm = llm.with_structured_output(RewrittenQuery)
+rewrite_llm = llm
 
 
 # ==========================================
@@ -91,8 +91,10 @@ rewrite_llm = llm.with_structured_output(RewrittenQuery)
 
 def extract_text(item):
 
-    # Handle dictionary results
     if isinstance(item, dict):
+
+        if "content" in item:
+            return str(item["content"])
 
         chunk = item.get("chunk")
 
@@ -101,11 +103,9 @@ def extract_text(item):
 
         return str(item)
 
-    # Handle strings
     if isinstance(item, str):
         return item
 
-    # Handle LangChain documents
     content = (
         getattr(item, "page_content", None)
         or getattr(item, "content", None)
@@ -114,15 +114,6 @@ def extract_text(item):
     if content is not None:
         return str(content)
 
-    # Handle SQLAlchemy objects
-    if hasattr(item, "__dict__"):
-        data = {
-            key: value
-            for key, value in item.__dict__.items()
-            if not key.startswith("_")
-        }
-        return str(data)
-
     return str(item)
 
 
@@ -130,19 +121,6 @@ def extract_text(item):
 # 6. Routing Node
 # ==========================================
 
-def route_node(state: AgenticRAGState):
-
-    result = route_query(state["question"])
-
-    return {
-        "source": result.source,
-        "reason": result.reason
-    }
-
-
-def route_decision(state: AgenticRAGState):
-
-    return state["source"]
 
 
 # ==========================================
@@ -293,34 +271,28 @@ def grading_decision(state: AgenticRAGState):
 
 def rewrite_node(state: AgenticRAGState):
 
+    question = state["question"]
+
     prompt = f"""
-    You are a search query optimizer.
+    Rewrite the following question to improve information retrieval.
 
-    Rewrite the user's query to improve document retrieval.
+    Preserve the original meaning.
+    Make the query clear and specific.
+    Return ONLY the rewritten question.
+    Do not provide explanations or answers.
 
-    Preserve all important conditions, skills,
-    experience requirements and constraints.
-
-    Do not change the user's original intent.
-
-    Original query:
-    {state['question']}
-
-    Previous rewritten query:
-    {state['rewritten_question']}
-
-    Retrieval feedback:
-    {state['grading_reason']}
-
-    Return only an improved search query.
+    Original question:
+    {question}
     """
 
-    result = rewrite_llm.invoke(prompt)
+    response = rewrite_llm.invoke(prompt)
 
-    print("\nRewritten Query:", result.rewritten_query)
+    rewritten_question = response.content.strip()
+
+    print("\nRewritten Question:", rewritten_question)
 
     return {
-        "rewritten_question": result.rewritten_query,
+        "rewritten_question": rewritten_question,
         "retry_count": state["retry_count"] + 1
     }
 
@@ -374,6 +346,48 @@ def generate_node(state: AgenticRAGState):
         "answer": response.content
     }
 
+_employee_agent = None
+
+
+async def get_employee_agent():
+
+    global _employee_agent
+
+    if _employee_agent is None:
+        _employee_agent = await create_employee_agent()
+
+    return _employee_agent
+#MCP agent
+async def mcp_agent_node(state: AgenticRAGState):
+
+    agent = await get_employee_agent()
+
+    question = (
+        state.get("rewritten_question")
+        or state["question"]
+    )
+
+    response = await agent.ainvoke({
+        "messages": [
+            {
+                "role": "user",
+                "content": question
+            }
+        ]
+    })
+
+    tool_results = []
+
+    for message in response["messages"]:
+        if message.type == "tool":
+            tool_results.append({
+                "content": message.content,
+                "source": message.name
+            })
+
+    return {
+        "vector_results": tool_results
+    }
 
 # ==========================================
 # 15. Build LangGraph Workflow
@@ -383,40 +397,40 @@ graph = StateGraph(AgenticRAGState)
 
 
 # Register nodes
-graph.add_node("route", route_node)
-graph.add_node("sql", sql_node)
-graph.add_node("vector", vector_node)
-graph.add_node("both", both_node)
+# graph.add_node("sql", sql_node)
+# graph.add_node("vector", vector_node)
+# graph.add_node("both", both_node)
 
+graph.add_node("mcp_agent", mcp_agent_node)
 graph.add_node("grade", grading_node)
 graph.add_node("rewrite", rewrite_node)
 graph.add_node("generate", generate_node)
 
 
 # Starting point
-graph.add_edge(START, "route")
+graph.add_edge(START, "mcp_agent")
 
 
 # Route decision
-graph.add_conditional_edges(
-    "route",
-    route_decision,
-    {
-        "sql": "sql",
-        "vector": "vector",
-        "both": "both"
-    }
-)
+# graph.add_conditional_edges(
+#     "route",
+#     route_decision,
+#     {
+#         "sql": "sql",
+#         "vector": "vector",
+#         "both": "both"
+#     }
+# )
 
-
+graph.add_edge("mcp_agent", "grade")
 # Retrieval to grading
-graph.add_edge("sql", "grade")
-graph.add_edge("vector", "grade")
-graph.add_edge("both", "grade")
+# graph.add_edge("sql", "grade")
+# graph.add_edge("vector", "grade")
+# graph.add_edge("both", "grade")
 
 
 # Rewrite and retrieve again
-graph.add_edge("rewrite", "vector")
+# graph.add_edge("rewrite", "vector")
 
 
 # Grading decision
@@ -431,6 +445,8 @@ graph.add_conditional_edges(
 
 
 # Final node
+graph.add_edge("rewrite", "mcp_agent")
+
 graph.add_edge("generate", END)
 
 
@@ -450,7 +466,7 @@ async def main():
     try:
         result = await agentic_rag.ainvoke(
             {
-                "question": "Find Python developers with more than 3 years of experience",
+                "question": "Find employees with Java and Spring Boot experience",
 
                 "source": "vector",
                 "reason": "",
