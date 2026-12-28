@@ -3,6 +3,7 @@ from mcp.server.fastmcp import FastMCP
 
 from database import get_db
 from common_models.models import Employee
+from services.hybrid_search_service import hybrid_search
 
 mcp = FastMCP("employee-server")
 
@@ -93,11 +94,32 @@ def employee_analysis(employee_name: str) -> str:
     Use only the information provided.
     Do not invent employee details.
     """
+@mcp.tool()
+def search_employee_resumes(question: str, top_k: int = 5) -> list:
+    """Search employee resumes using hybrid vector and full-text search."""
 
+    db_generator = get_db()
+    db = next(db_generator)
 
-if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    try:
+        results = hybrid_search(
+            db=db,
+            question=question,
+            top_k=top_k
+        )
 
+        return [
+            {
+                "chunk_id": item["chunk"].id,
+                "source": item["chunk"].source_name,
+                "content": item["chunk"].content,
+                "rrf_score": item["rrf_score"]
+            }
+            for item in results
+        ]
+
+    finally:
+        db_generator.close()
 
 
 @mcp.prompt()
@@ -117,3 +139,6 @@ def employee_analysis(employee_name: str) -> str:
     Use only the information provided.
     Do not invent employee details.
     """
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")

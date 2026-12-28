@@ -1,4 +1,5 @@
 
+import asyncio
 from typing import TypedDict, Literal
 from dataclasses import dataclass
 
@@ -12,7 +13,7 @@ from langchain_groq import ChatGroq
 from services.langgraph_service import route_query
 from services.hybrid_search_service import hybrid_search
 from services.employee_sql_service import retrieve_employees
-
+from services.mcp_retrieval_client import search_resumes
 from database import get_db
 
 
@@ -163,19 +164,16 @@ def sql_node(state: AgenticRAGState, runtime):
 # 8. Vector Retrieval Node
 # ==========================================
 
-def vector_node(state: AgenticRAGState, runtime):
+async def vector_node(state: AgenticRAGState):
 
-    db = runtime.context.db
-
-    # Use rewritten query when available
     question = (
         state.get("rewritten_question")
         or state["question"]
     )
 
-    results = hybrid_search(
-        db=db,
-        question=question
+    results = await search_resumes(
+        question=question,
+        top_k=5
     )
 
     return {
@@ -187,21 +185,20 @@ def vector_node(state: AgenticRAGState, runtime):
 # 9. Both Retrieval Node
 # ==========================================
 
-def both_node(state: AgenticRAGState, runtime):
+async def both_node(state: AgenticRAGState, runtime):
 
     db = runtime.context.db
 
     employees = retrieve_employees(db=db)
 
-    # Use rewritten query when available
     question = (
         state.get("rewritten_question")
         or state["question"]
     )
 
-    chunks = hybrid_search(
-        db=db,
-        question=question
+    chunks = await search_resumes(
+        question=question,
+        top_k=5
     )
 
     return {
@@ -445,14 +442,13 @@ agentic_rag = graph.compile()
 # 16. Execute Agentic RAG
 # ==========================================
 
-if __name__ == "__main__":
+async def main():
 
     db_generator = get_db()
     db = next(db_generator)
 
     try:
-
-        result = agentic_rag.invoke(
+        result = await agentic_rag.ainvoke(
             {
                 "question": "Find Python developers with more than 3 years of experience",
 
@@ -470,11 +466,9 @@ if __name__ == "__main__":
                 "rewritten_question": "",
                 "retry_count": 0
             },
-
             context=AgentContext(db=db)
         )
 
-        # Print final results
         print("\n========== AGENTIC RAG RESULT ==========")
 
         print("\nSource:", result["source"])
@@ -491,3 +485,7 @@ if __name__ == "__main__":
 
     finally:
         db_generator.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

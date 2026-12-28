@@ -43,8 +43,11 @@ async def main():
 
             # Execute MCP tool
             result = await session.call_tool(
-                "get_employee_by_id",
-                {"employee_id": 1}
+                "search_employee_resumes",
+            {
+                "question": "Find employees with Python experience",
+                "top_k": 5
+            }
             )
 
             print("\nTool Response:")
